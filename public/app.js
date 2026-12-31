@@ -36,6 +36,9 @@ const app = Vue.createApp({
       return this.citas.filter(c => c.fecha === this.cita.fecha && c.id !== this.cita.id)
         .map(c => c.hora)
     },
+    horasDelDia() {
+      return this.horas.filter(hora => new Date(this.cita.fecha + 'T' + hora) > this.ahora)
+    },
     encontrados() {
       return this.clientes.filter(c => c.nombre.toLowerCase().includes(this.busqueda.toLowerCase()))
     }

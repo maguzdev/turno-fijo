@@ -5,6 +5,7 @@
   "main": "servidor.js",
   "scripts": {
     "start": "node servidor.js",
+    "agenda": "node ver-agenda.js",
     "test": "node --test --test-reporter=spec pruebas.test.js"
   },
   "type": "commonjs",

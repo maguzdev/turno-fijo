@@ -80,11 +80,12 @@
         <label>Hora
           <select required v-model="cita.hora">
             <option value="">Selecciona una hora</option>
-            <option v-for="hora in horas" :key="hora" :disabled="ocupadas.includes(hora)" :value="hora">
+            <option v-for="hora in horasDelDia" :key="hora" :disabled="ocupadas.includes(hora)" :value="hora">
               {{ hora }} {{ ocupadas.includes(hora) ? '· Ocupada' : '' }}
             </option>
           </select>
         </label>
+        <div v-if="!horasDelDia.length">Elige otra fecha para consultar los próximos horarios.</div>
         <div>
           <button class="principal">Guardar cita</button>
           <button type="button" @click="ir('Agenda')">Cancelar</button>
