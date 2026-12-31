@@ -6,7 +6,7 @@ Agenda local para una barbería de una sola silla. El barbero registra clientes,
 
 El navegador (Vue) envía peticiones HTTP a Express (Node.js). El servidor valida los datos, consulta SQLite y responde en JSON. Las pruebas usan el ejecutor de Node.js y Supertest.
 
-- **Inicio** muestra un resumen de la agenda.
+- **Inicio** muestra los próximos tres turnos y permite empezar una reserva al pulsar una hora libre. Las flechas cambian el día y las horas tachadas no están disponibles.
 - **Agenda** permite consultar, editar y cancelar las citas.
 - **Nueva cita** permite escoger cliente, servicio, fecha y hora.
 - **Clientes** permite registrar, buscar, corregir y eliminar clientes.
@@ -36,14 +36,20 @@ Es un ejercicio local sin inicio de sesión. Utiliza datos ficticios. El navegad
 
 | Archivo | Función |
 | --- | --- |
-| `public/index.html` y `public/estilos.css` | Vistas, formularios y adaptación a pantallas pequeñas |
-| `public/app.js` | Datos de Vue, filtros, acciones y componente reutilizable de turno |
+| `public/index.html` y `estilos.css` | Vistas, formularios y estilos con Tailwind CSS |
+| `public/app.js` | Datos de Vue, filtros, acciones y componentes de turno y horario |
 | `public/api.js` | Peticiones con fetch y lectura del JSON |
 | `servidor.js` | Inicio de Express, archivos públicos, rutas y errores |
 | `clientes.js` y `citas.js` | Validaciones y operaciones sobre cada recurso |
 | `db.js` y `tablas.sql` | Conexión y estructura de las tablas |
 | `ver-agenda.js` | Consulta de las citas en modo de lectura |
 | `pruebas.test.js` | Ocho pruebas de integración |
+
+## Estilos
+
+Tailwind CSS está instalado como dependencia de desarrollo. Las clases de las vistas controlan la distribución y los espacios. El archivo `estilos.css` de la raíz define los colores y estilos compartidos.
+
+Si modificas estilos o clases, ejecuta `npm run css` y recarga el navegador. El resultado se guarda en `public/estilos.css`. Este archivo se genera automáticamente y ya está incluido para poder usar la aplicación sin compilar.
 
 ## API
 

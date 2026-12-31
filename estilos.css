@@ -1,0 +1,58 @@
+@import "tailwindcss" source("./public");
+
+@theme {
+  --color-tinta: #1a2c3d;
+  --color-acento: #ad381f;
+  --color-muted: #566271;
+  --color-linea: #cbc9be;
+  --font-serif: Georgia, serif;
+  --font-sans: "Segoe UI", sans-serif;
+}
+
+/* Base compartida de las cuatro vistas */
+@layer base {
+  [v-cloak] { display: none; }
+  body { @apply bg-[#faf9f4] text-tinta; }
+  header { background: #fffefa; }
+  h1 { @apply mb-6 font-serif text-4xl font-bold tracking-tight lg:text-5xl; }
+  h2 { @apply font-serif text-2xl font-bold tracking-tight; }
+  button { @apply min-h-11 cursor-pointer font-semibold; }
+  button:hover:enabled { @apply text-acento underline underline-offset-4; }
+  button:disabled { @apply cursor-not-allowed opacity-50; }
+  :focus-visible { outline: 3px solid #19728b; outline-offset: 3px; }
+  label { @apply block min-w-0 text-sm font-semibold; }
+  input, select {
+    @apply mt-1 block min-h-11 w-full min-w-0 rounded-sm border border-[#969d9d] bg-white px-3 py-2 text-base font-normal;
+  }
+}
+
+@layer components {
+  .contenedor { @apply mx-auto w-[92%] max-w-5xl; }
+  .marca { @apply my-4 font-serif text-2xl font-bold italic tracking-tight sm:text-3xl; }
+  nav div button { @apply border-b-[3px] border-transparent px-2 sm:min-h-20; }
+  nav button[aria-current] { @apply border-acento text-acento; }
+  .principal { @apply rounded-sm bg-acento px-3 text-white sm:px-4; }
+  .principal:hover:enabled { @apply bg-[#8d2b15] text-white no-underline; }
+  .enlace { @apply font-semibold text-acento; }
+  .borrar { @apply font-normal text-muted; }
+  .fecha { @apply mb-3 text-xs font-bold tracking-widest text-acento uppercase; }
+  .capitalize-first::first-letter { text-transform: uppercase; }
+  .columnas { @apply grid items-start gap-7 md:grid-cols-[minmax(0,1fr)_21rem] lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16; }
+  .registro { @apply flex flex-wrap items-center gap-4 border-b border-linea py-5 wrap-anywhere sm:gap-7; }
+  .registro time { @apply border-r border-linea pr-4 sm:pr-7; }
+  .acciones { @apply flex justify-end gap-5 max-sm:w-full; }
+
+  /* La franja del talonario recuerda al poste de barbería. */
+  .talon {
+    @apply min-w-0 border border-linea bg-white px-5 pb-6 sm:px-7;
+  }
+  .talon::before {
+    content: "";
+    @apply -mx-5 mb-5 block h-1.5 sm:-mx-7;
+    background: repeating-linear-gradient(-50deg, #273f55 0 10px, white 10px 20px, #ba412a 20px 30px, white 30px 40px);
+  }
+  .talon button[aria-label] { @apply w-11 shrink-0 text-xl; }
+  .hora { @apply rounded-sm border border-linea bg-[#faf9f4] font-mono text-base; }
+  .hora[aria-pressed="true"], .hora:hover:enabled { @apply border-tinta bg-tinta text-white no-underline; }
+  .hora:disabled { @apply border-transparent bg-transparent text-muted line-through opacity-80; }
+}

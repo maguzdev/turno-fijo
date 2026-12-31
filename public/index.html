@@ -11,114 +11,152 @@
 </head>
 <body>
 <div id="app" v-cloak>
-  <header>
-    <nav aria-label="Principal">
-      <strong class="marca"><i></i>Turno Fijo</strong>
-      <button v-for="opcion in ['Inicio', 'Agenda', 'Clientes', 'Nueva cita']"
-              :key="opcion" :class="{activo: vista === opcion}" @click="ir(opcion)">
-        {{ opcion }}
-      </button>
+  <header class="border-b border-linea">
+    <nav class="contenedor flex flex-wrap items-center justify-between" aria-label="Principal">
+      <strong class="marca flex items-center gap-2">
+        <!-- Tijeras de la barbería -->
+        <svg width="38" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <g stroke="currentColor" fill="none" stroke-width="3">
+            <circle cx="10" cy="30" r="5"/><circle cx="30" cy="30" r="5"/>
+            <path d="M14 26L32 4M26 26L8 4"/>
+          </g>
+          <circle cx="20" cy="19" r="2.4" fill="#b83d25"/>
+        </svg>
+        Turno Fijo
+      </strong>
+      <div class="order-last flex w-full justify-between sm:order-none sm:w-auto sm:gap-7">
+        <button v-for="opcion in ['Inicio','Agenda','Clientes']" :key="opcion"
+                :aria-current="vista === opcion ? 'page' : null" @click="ir(opcion)">{{ opcion }}</button>
+      </div>
+      <button class="principal" @click="ir('Nueva cita')"><span aria-hidden="true">＋ </span>Nueva cita</button>
     </nav>
   </header>
-  <main>
-    <p class="aviso" role="status" v-if="aviso">{{ aviso }}</p>
-    <p class="error" role="alert" v-if="error">{{ error }}</p>
+  <main class="contenedor py-7 sm:py-12">
+    <p class="mb-5 border-l-4 border-teal-700 bg-teal-50 p-3" role="status" v-if="aviso">{{ aviso }}</p>
+    <p class="mb-5 border-l-4 border-acento bg-red-50 p-3" role="alert" v-if="error">{{ error }}</p>
 
-    <!-- Inicio comparte la lista de turnos con la agenda. -->
-    <section v-if="vista === 'Inicio'">
-      <small>Barbería · {{ fechaLarga(hoy) }}</small>
-      <div class="fila">
-        <h1>Resumen del día</h1>
-        <button class="principal" @click="ir('Nueva cita')">+ Nueva cita</button>
+    <section v-if="vista === 'Inicio'" class="columnas">
+      <div>
+        <p class="fecha">{{ fechaLarga(hoy) }}</p>
+        <h1>Próximos turnos</h1>
+        <div class="flex justify-between border-b-2 pb-3 text-sm text-muted">
+          <span>Hoy: {{ citasHoy.length }} {{ citasHoy.length === 1 ? 'cita' : 'citas' }}</span>
+          <span>{{ clientes.length }} {{ clientes.length === 1 ? 'cliente registrado' : 'clientes registrados' }}</span>
+        </div>
+        <turno v-for="c in proximas.slice(0, 3)" :key="c.id" :cita="c">
+          <button class="enlace" @click="ir('Nueva cita', c)">Editar</button>
+        </turno>
+        <div v-if="!proximas.length" class="border-b border-linea py-8">
+          <h2>La agenda está libre</h2>
+          <p class="mt-2 text-muted">Elige una hora para reservar el primer turno.</p>
+          <button v-if="!clientes.length" class="enlace mt-2" @click="ir('Clientes')">Registrar primer cliente</button>
+        </div>
+        <button class="enlace mt-4" @click="ir('Agenda')">Ver agenda completa →</button>
       </div>
-      <div class="resumen">
-        <div><b>{{ citasHoy.length }}</b>Citas de hoy</div>
-        <div><b>{{ proximas.length }}</b>Citas por atender</div>
-        <div><b>{{ clientes.length }}</b>Clientes registrados</div>
-      </div>
-      <div class="fila">
-        <h2>Próximos turnos</h2>
-        <button @click="ir('Agenda')">Ver agenda →</button>
-      </div>
-      <p v-if="!proximas.length">Aún no hay turnos por atender.</p>
-      <turno v-for="c in proximas.slice(0, 3)" :key="c.id" :cita="c"></turno>
+
+      <!-- Un clic en una hora libre inicia la reserva. -->
+      <aside class="talon">
+        <h2>Reservar turno</h2>
+        <div class="my-4 flex items-center justify-between border-y border-dashed border-linea py-2">
+          <button aria-label="Día anterior" :disabled="dia <= hoy" @click="dia = moverDia(dia, -1)">←</button>
+          <span aria-live="polite" class="capitalize-first text-center font-semibold">{{ fechaLarga(dia, false) }}</span>
+          <button aria-label="Día siguiente" @click="dia = moverDia(dia, 1)">→</button>
+        </div>
+        <horario :fecha="dia" :citas="citas" :ahora="ahora" @elegir="reservar"></horario>
+        <p class="mt-4 text-sm text-muted">Cada turno dura una hora. Las horas tachadas no están disponibles.</p>
+      </aside>
     </section>
 
     <section v-if="vista === 'Agenda'">
-      <small>Reservas</small>
-      <div class="fila">
-        <h1>Agenda</h1>
-        <button class="principal" @click="ir('Nueva cita')">+ Nueva cita</button>
-      </div>
-      <div class="filtro">
-        <label>Filtrar por fecha <input type="date" v-model="filtro"></label>
-        <button @click="filtro = ''">Ver todas</button>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b-2 pb-4">
+        <h1 class="mb-0">Agenda</h1>
+        <div class="flex items-end gap-4">
+          <label>Filtrar por fecha <input type="date" v-model="filtro"></label>
+          <button class="enlace" @click="filtro = ''">Ver todas</button>
+        </div>
       </div>
       <p v-if="!visibles.length">No hay citas para mostrar.</p>
       <turno v-for="c in visibles" :key="c.id" :cita="c">
-        <button @click="ir('Nueva cita', c)">Editar</button>
-        <button class="borrar" @click="eliminar('citas', c)">Eliminar</button>
+        <div class="acciones">
+          <button @click="ir('Nueva cita', c)">Editar</button>
+          <button class="borrar" @click="eliminar('citas', c)">Eliminar</button>
+        </div>
       </turno>
     </section>
 
     <section v-if="vista === 'Nueva cita'">
-      <small>Turnos de una hora</small>
       <h1>{{ cita.id ? 'Editar cita' : 'Nueva cita' }}</h1>
-      <form v-if="clientes.length" @submit.prevent="guardar('citas', cita)">
-        <label>Cliente
-          <select required v-model="cita.clienteId">
-            <option value="">Selecciona un cliente</option>
-            <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.nombre }} · {{ c.telefono }}</option>
-          </select>
-        </label>
-        <label>Servicio
-          <select v-model="cita.servicio">
-            <option>Corte</option><option>Barba</option><option>Corte y barba</option>
-          </select>
-        </label>
-        <label>Fecha <input type="date" required v-model="cita.fecha" :min="hoy"></label>
-        <label>Hora
-          <select required v-model="cita.hora">
-            <option value="">Selecciona una hora</option>
-            <option v-for="hora in horasDelDia" :key="hora" :disabled="ocupadas.includes(hora)" :value="hora">
-              {{ hora }} {{ ocupadas.includes(hora) ? '· Ocupada' : '' }}
-            </option>
-          </select>
-        </label>
-        <div v-if="!horasDelDia.length">Elige otra fecha para consultar los próximos horarios.</div>
-        <div>
-          <button class="principal">Guardar cita</button>
-          <button type="button" @click="ir('Agenda')">Cancelar</button>
+      <form class="columnas" @submit.prevent="guardar('citas', cita)">
+        <div class="grid gap-5 border-t-2 pt-5">
+          <div>
+            <label v-if="clientes.length">Cliente
+              <select required v-model="cita.clienteId">
+                <option value="">Selecciona un cliente</option>
+                <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.nombre }} · {{ c.telefono }}</option>
+              </select>
+            </label>
+            <p v-else>Registra al cliente para asignarle el turno.</p>
+            <button type="button" class="enlace" @click="registrarParaCita">+ Registrar cliente</button>
+          </div>
+          <label>Servicio
+            <select v-model="cita.servicio">
+              <option>Corte</option><option>Barba</option><option>Corte y barba</option>
+            </select>
+          </label>
+          <label>Fecha
+            <input type="date" required v-model="cita.fecha" :min="hoy" @change="cita.hora = ''">
+          </label>
         </div>
+        <aside class="talon">
+          <h2>Hora del turno</h2>
+          <p class="mb-5 mt-2 text-sm text-muted">Cada servicio dura una hora.</p>
+          <horario :fecha="cita.fecha" :citas="citas" :ahora="ahora" :id="cita.id"
+                   :seleccion="cita.hora" @elegir="cita.hora = $event"></horario>
+          <div class="mt-5 flex items-center gap-5 border-t border-dashed border-linea pt-4">
+            <button class="principal" :disabled="!cita.hora || !clientes.length">Guardar cita</button>
+            <button type="button" @click="ir('Agenda')">Cancelar</button>
+          </div>
+        </aside>
       </form>
-      <p v-else>Primero registra un cliente para poder asignarle un turno.</p>
-      <button @click="ir('Clientes')">+ Registrar cliente</button>
     </section>
 
-    <section v-if="vista === 'Clientes'">
-      <small>Directorio</small>
-      <h1>Clientes</h1>
-      <form @submit.prevent="guardar('clientes', cliente)">
+    <section v-if="vista === 'Clientes'" class="columnas">
+      <div v-if="!volverACita" class="min-w-0">
+        <div class="mb-6 flex flex-wrap items-center justify-between">
+          <h1 class="mb-0">Clientes</h1>
+          <a v-if="clientes.length && !cliente.id" class="enlace py-3 md:hidden" href="#registro">+ Nuevo cliente</a>
+        </div>
+        <label>Buscar cliente <input type="search" v-model="busqueda" placeholder="Escribe un nombre"></label>
+        <p class="mt-5" v-if="!encontrados.length">{{ busqueda ? 'No hay coincidencias.' : 'Aún no hay clientes registrados.' }}</p>
+        <article class="registro" v-for="c in encontrados" :key="c.id">
+          <div class="min-w-0 flex-1">
+            <strong>{{ c.nombre }}</strong>
+            <p class="font-mono text-sm text-muted">{{ c.telefono }}</p>
+          </div>
+          <div class="flex gap-4">
+            <button @click="ir('Clientes', c)">Editar</button>
+            <button class="borrar" @click="eliminar('clientes', c)">Eliminar</button>
+          </div>
+        </article>
+      </div>
+      <div v-else>
+        <h1>Datos del cliente</h1>
+        <p>Al registrarlo volverás a la cita con los datos que ya elegiste.</p>
+      </div>
+      <form id="registro" class="talon grid gap-4" :class="{'max-md:order-first': cliente.id || !clientes.length}" @submit.prevent="guardar('clientes', cliente)">
+        <h2>{{ cliente.id ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
         <label>Nombre
           <input required minlength="2" maxlength="60" v-model.trim="cliente.nombre" placeholder="Nombre y apellido">
         </label>
         <label>Teléfono
           <input required type="tel" pattern="[0-9]{10}" maxlength="10" title="10 dígitos" placeholder="10 dígitos" v-model="cliente.telefono">
         </label>
-        <div>
+        <div class="flex gap-4">
           <button class="principal">{{ cliente.id ? 'Guardar cambios' : 'Registrar cliente' }}</button>
           <button type="button" v-if="cliente.id" @click="ir('Clientes')">Cancelar</button>
+          <button type="button" v-if="volverACita" @click="ir('Nueva cita', cita)">Cancelar</button>
         </div>
       </form>
-      <label>Buscar cliente <input type="search" v-model="busqueda" placeholder="Escribe un nombre"></label>
-      <p v-if="!encontrados.length">No se encontraron clientes.</p>
-      <article v-for="c in encontrados" :key="c.id">
-        <strong>{{ c.nombre }}</strong><span>{{ c.telefono }}</span>
-        <div>
-          <button @click="ir('Clientes', c)">Editar</button>
-          <button class="borrar" @click="eliminar('clientes', c)">Eliminar</button>
-        </div>
-      </article>
     </section>
   </main>
 </div>

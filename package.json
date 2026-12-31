@@ -4,6 +4,7 @@
   "description": "Agenda local para una barbería de una sola silla. El barbero registra clientes, reserva turnos de una hora y puede reprogramarlos o cancelarlos. Proyecto individual de Desarrollo Web.",
   "main": "servidor.js",
   "scripts": {
+    "css": "tailwindcss -i estilos.css -o public/estilos.css --minify",
     "start": "node servidor.js",
     "agenda": "node ver-agenda.js",
     "test": "node --test --test-reporter=spec pruebas.test.js"
@@ -14,7 +15,9 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
-    "supertest": "^7.3.2"
+    "@tailwindcss/cli": "^4.3.5",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5"
   },
   "private": true,
   "engines": {
