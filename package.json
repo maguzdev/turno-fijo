@@ -1,0 +1,22 @@
+{
+  "name": "turno-fijo",
+  "version": "1.0.0",
+  "description": "Agenda local para una barbería de una sola silla. El barbero registra clientes, reserva turnos de una hora y puede reprogramarlos o cancelarlos. Proyecto individual de Desarrollo Web.",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "test": "node --test --test-reporter=spec pruebas.test.js"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}
