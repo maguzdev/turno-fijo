@@ -6,7 +6,7 @@ Agenda local para una barbería de una sola silla. El barbero registra clientes,
 
 El navegador (Vue) envía peticiones HTTP a Express (Node.js). El servidor valida los datos, consulta SQLite y responde en JSON. Las pruebas usan el ejecutor de Node.js y Supertest.
 
-- **Inicio** muestra los próximos tres turnos y permite empezar una reserva al pulsar una hora libre. Las flechas cambian el día y las horas tachadas no están disponibles.
+- **Inicio** muestra los próximos tres turnos. Pulsa un indicador para abrir su lista o una barra para seleccionar el día. Las flechas permiten cambiar la fecha. Pulsa una hora libre para empezar la reserva.
 - **Agenda** permite consultar, editar y cancelar las citas.
 - **Nueva cita** permite escoger cliente, servicio, fecha y hora.
 - **Clientes** permite registrar, buscar, corregir y eliminar clientes.
@@ -31,6 +31,8 @@ Abre [Turno Fijo](http://127.0.0.1:3000). La primera ejecución crea `agenda.db`
 5. Intenta eliminar a Alex. Después elimina su cita y vuelve a intentarlo.
 
 Es un ejercicio local sin inicio de sesión. Utiliza datos ficticios. El navegador y el servidor usan la hora del equipo. Se admiten turnos de una hora que empiezan entre las 09:00 y las 17:00, todos los días.
+
+El gráfico de barras cuenta las citas de hoy y de los seis días siguientes. El anillo muestra la ocupación de la fecha elegida. Si hay tres reservas entre los nueve turnos, el porcentaje es 33 %. El violeta identifica los turnos reservados, el turquesa los que siguen libres y el gris las horas que pasaron sin reserva. Vue calcula los valores y CSS dibuja ambos gráficos.
 
 ## Cómo leer el código
 

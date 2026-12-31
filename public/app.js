@@ -16,12 +16,20 @@ function moverDia(fecha, dias) {
   return fechaLocal(dia)
 }
 
+// Un solo horario alimenta los botones y los gráficos.
+const horas = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
+
+function disponible(fecha, hora, citas, ahora, id) {
+  if (!fecha || new Date(fecha + 'T' + hora) <= ahora) return false
+  return !citas.some(c => c.fecha === fecha && c.hora === hora && c.id !== id)
+}
+
 const app = Vue.createApp({
   data() {
     return {
       vista: 'Inicio', clientes: [], citas: [], cliente: {}, cita: {},
       hoy: fechaLocal(), ahora: Date.now(), filtro: '', busqueda: '',
-      aviso: '', error: '', volverACita: false,
+      aviso: '', error: '', volverACita: false, soloProximas: false,
       // Después del último turno, ofrecemos mañana como primera opción.
       dia: new Date().getHours() >= 17 ? moverDia(fechaLocal(), 1) : fechaLocal()
     }
@@ -29,6 +37,35 @@ const app = Vue.createApp({
 
   // Vue vuelve a calcular estas listas cuando cambian los datos o los filtros.
   computed: {
+    titulo() {
+      if (this.vista === 'Nueva cita' && this.cita.id) return 'Editar cita'
+      return this.vista
+    },
+    semana() {
+      const dias = []
+      for (let i = 0; i < 7; i++) {
+        const fecha = moverDia(this.hoy, i)
+        const total = this.citas.filter(c => c.fecha === fecha).length
+        const etiqueta = new Date(fecha + 'T12:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric' })
+        dias.push({ fecha, total, etiqueta })
+      }
+      return dias
+    },
+    reservadas() {
+      return this.citas.filter(c => c.fecha === this.dia).length
+    },
+    libres() {
+      return horas.filter(h => disponible(this.dia, h, this.citas, this.ahora)).length
+    },
+    pasadas() {
+      return horas.length - this.libres - this.reservadas
+    },
+    porcentaje() {
+      return Math.round(this.reservadas * 100 / horas.length)
+    },
+    finDisponibles() {
+      return (this.reservadas + this.libres) * 100 / horas.length
+    },
     citasHoy() {
       return this.citas.filter(c => c.fecha === this.hoy)
     },
@@ -36,6 +73,7 @@ const app = Vue.createApp({
       return this.citas.filter(c => new Date(c.fecha + 'T' + c.hora) > this.ahora)
     },
     visibles() {
+      if (this.soloProximas) return this.proximas
       return this.citas.filter(c => !this.filtro || c.fecha === this.filtro)
     },
     encontrados() {
@@ -67,6 +105,7 @@ const app = Vue.createApp({
     ir(vista, registro) {
       this.vista = vista
       this.volverACita = false
+      this.soloProximas = false
       this.error = this.aviso = this.busqueda = this.filtro = ''
       // Una copia permite cancelar la edición sin cambiar los datos de la lista.
       if (vista === 'Clientes') this.cliente = { ...registro }
@@ -74,6 +113,12 @@ const app = Vue.createApp({
         this.cita = registro ? { ...registro } : { clienteId: '', servicio: 'Corte', fecha: this.dia, hora: '' }
       }
       window.scrollTo(0, 0)
+    },
+
+    verAgenda(filtro) {
+      this.ir('Agenda')
+      if (filtro === 'pendientes') this.soloProximas = true
+      else this.filtro = filtro
     },
 
     reservar(hora) {
@@ -134,12 +179,24 @@ const app = Vue.createApp({
   }
 })
 
+// Los iconos se dibujan en el navegador y funcionan sin internet.
+app.component('icono', {
+  props: ['tipo'],
+  template: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path v-if="tipo === 'Inicio'" d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>
+    <g v-if="tipo === 'Agenda'"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3V7M17 3V7M3 10H21M8 15H11"/></g>
+    <g v-if="tipo === 'Reloj'"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></g>
+    <g v-if="tipo === 'Clientes'"><circle cx="9" cy="8" r="4"/><path d="M2 20Q2 15 9 15T16 20M16 4Q22 8 16 12M18 15Q22 16 22 20"/></g>
+  </svg>`
+})
+
 // En Agenda, el espacio <slot> recibe los botones de editar y eliminar.
 app.component('turno', {
   props: ['cita'],
   methods: { fechaLarga },
   template: `<article class="registro">
-    <time class="font-mono text-xl font-bold tracking-tight sm:text-2xl">{{ cita.hora }}</time>
+    <time>{{ cita.hora }}</time>
     <div class="min-w-0 flex-1">
       <strong>{{ cita.nombre }}</strong>
       <span class="text-sm text-muted"> · {{ cita.servicio }}</span>
@@ -153,12 +210,11 @@ app.component('turno', {
 app.component('horario', {
   props: ['fecha', 'citas', 'ahora', 'seleccion', 'id'],
   data() {
-    return { horas: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'] }
+    return { horas }
   },
   methods: {
     bloqueada(hora) {
-      if (!this.fecha || new Date(this.fecha + 'T' + hora) <= this.ahora) return true
-      return this.citas.some(c => c.fecha === this.fecha && c.hora === hora && c.id !== this.id)
+      return !disponible(this.fecha, hora, this.citas, this.ahora, this.id)
     }
   },
   template: `<div class="grid grid-cols-3 gap-2">
