@@ -1,0 +1,65 @@
+/* Colores y elementos comunes */
+* { box-sizing: border-box; }
+[v-cloak] { display: none; }
+body { margin: 0; background: #f6f5ef; color: #133e3c; font: 16px/1.5 "Segoe UI", sans-serif; }
+header, .resumen { background: #123c39; color: white; }
+nav, main { width: min(92%, 920px); margin: auto; }
+nav, .fila, article, .filtro, .marca { display: flex; align-items: center; gap: 14px; }
+nav { padding: 18px 0; }
+.marca { margin-right: auto; font: bold 27px Georgia, serif; }
+.marca i {
+  width: 17px; height: 34px; border: 2px solid white; border-radius: 9px;
+  background: repeating-linear-gradient(-35deg, white 0 5px, #d75437 5px 11px, white 11px 16px, #286377 16px 22px);
+}
+button { color: inherit; background: none; border: none; border-radius: 7px; padding: 11px; font: 600 15px "Segoe UI", sans-serif; cursor: pointer; }
+button:hover { text-decoration: underline; }
+.activo { background: #ffffff20; }
+.principal { color: white; background: #ad3926; padding: 13px 18px; }
+.borrar, .error { color: #a2301d; }
+.aviso, .error { padding: 12px; background: #dfede3; border-radius: 8px; }
+.error { background: #fbe4db; }
+
+/* Resumen y filas de la agenda */
+main { padding: 44px 0; }
+.fila, article { justify-content: space-between; }
+small { font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #87503b; }
+h1, h2 { font-family: Georgia, serif; margin: 8px 0 16px; }
+h1 { font-size: 42px; line-height: 1.15; }
+h2 { font-size: 26px; }
+.resumen { display: flex; margin: 12px 0 32px; padding: 26px 0; border-radius: 14px; }
+.resumen div { flex: 1; padding: 0 4%; }
+.resumen div + div { border-left: 1px solid #ffffff42; }
+b { display: block; font-size: 21px; }
+.resumen b { font: bold 42px Georgia, serif; color: #ffcf9e; }
+article, form { background: white; border: 1px solid #dedfd7; border-radius: 12px; }
+article { margin: 10px 0; padding: 16px 22px; overflow-wrap: anywhere; }
+article div:first-of-type { flex: 1; min-width: 0; }
+article b { border-right: 2px solid #d47452; padding-right: 16px; }
+article span { display: block; color: #546361; font-size: 15px; }
+article > span, article > strong { flex: 1; }
+
+/* Formularios */
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px; margin: 12px 0 24px; }
+form div { grid-column: 1 / -1; }
+label { display: block; font-weight: 600; min-width: 0; }
+input, select { display: block; width: 100%; min-width: 0; margin-top: 5px; border-radius: 6px; border: 1px solid #adbdb8; padding: 11px; background: white; font: inherit; font-weight: 400; color: inherit; }
+.filtro { margin: 10px 0 22px; align-items: end; }
+
+/* En un celular las columnas se apilan y el menú ocupa una segunda fila. */
+@media (max-width: 680px) {
+  nav, article { flex-wrap: wrap; }
+  nav { gap: 3px; justify-content: space-between; padding: 12px 0; }
+  .marca { width: 100%; margin-bottom: 9px; }
+  main { padding: 24px 0; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 21px; }
+  button, .principal { padding: 11px 7px; font-size: 14px; white-space: nowrap; }
+  .resumen { font-size: 14px; margin-bottom: 20px; padding: 18px 0; }
+  .resumen div { padding: 0 3%; }
+  .resumen b { font-size: 30px; }
+  article { padding: 13px; gap: 8px; }
+  article > span { flex: none; max-width: 28%; }
+  article > div:last-child { flex-basis: 100%; text-align: right; }
+  article b { padding-right: 8px; font-size: 17px; }
+  form { grid-template-columns: 1fr; padding: 16px; gap: 12px; }
+}

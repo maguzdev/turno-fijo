@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turno Fijo · Barbería</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script defer src="/vue.js"></script>
+  <script defer src="/api.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+  <header>
+    <nav aria-label="Principal">
+      <strong class="marca"><i></i>Turno Fijo</strong>
+      <button v-for="opcion in ['Inicio', 'Agenda', 'Clientes', 'Nueva cita']"
+              :key="opcion" :class="{activo: vista === opcion}" @click="ir(opcion)">
+        {{ opcion }}
+      </button>
+    </nav>
+  </header>
+  <main>
+    <p class="aviso" role="status" v-if="aviso">{{ aviso }}</p>
+    <p class="error" role="alert" v-if="error">{{ error }}</p>
+
+    <!-- Inicio comparte la lista de turnos con la agenda. -->
+    <section v-if="vista === 'Inicio'">
+      <small>Barbería · {{ fechaLarga(hoy) }}</small>
+      <div class="fila">
+        <h1>Resumen del día</h1>
+        <button class="principal" @click="ir('Nueva cita')">+ Nueva cita</button>
+      </div>
+      <div class="resumen">
+        <div><b>{{ citasHoy.length }}</b>Citas de hoy</div>
+        <div><b>{{ proximas.length }}</b>Citas por atender</div>
+        <div><b>{{ clientes.length }}</b>Clientes registrados</div>
+      </div>
+      <div class="fila">
+        <h2>Próximos turnos</h2>
+        <button @click="ir('Agenda')">Ver agenda →</button>
+      </div>
+      <p v-if="!proximas.length">Aún no hay turnos por atender.</p>
+      <turno v-for="c in proximas.slice(0, 3)" :key="c.id" :cita="c"></turno>
+    </section>
+
+    <section v-if="vista === 'Agenda'">
+      <small>Reservas</small>
+      <div class="fila">
+        <h1>Agenda</h1>
+        <button class="principal" @click="ir('Nueva cita')">+ Nueva cita</button>
+      </div>
+      <div class="filtro">
+        <label>Filtrar por fecha <input type="date" v-model="filtro"></label>
+        <button @click="filtro = ''">Ver todas</button>
+      </div>
+      <p v-if="!visibles.length">No hay citas para mostrar.</p>
+      <turno v-for="c in visibles" :key="c.id" :cita="c">
+        <button @click="ir('Nueva cita', c)">Editar</button>
+        <button class="borrar" @click="eliminar('citas', c)">Eliminar</button>
+      </turno>
+    </section>
+
+    <section v-if="vista === 'Nueva cita'">
+      <small>Turnos de una hora</small>
+      <h1>{{ cita.id ? 'Editar cita' : 'Nueva cita' }}</h1>
+      <form v-if="clientes.length" @submit.prevent="guardar('citas', cita)">
+        <label>Cliente
+          <select required v-model="cita.clienteId">
+            <option value="">Selecciona un cliente</option>
+            <option v-for="c in clientes" :key="c.id" :value="c.id">{{ c.nombre }} · {{ c.telefono }}</option>
+          </select>
+        </label>
+        <label>Servicio
+          <select v-model="cita.servicio">
+            <option>Corte</option><option>Barba</option><option>Corte y barba</option>
+          </select>
+        </label>
+        <label>Fecha <input type="date" required v-model="cita.fecha" :min="hoy"></label>
+        <label>Hora
+          <select required v-model="cita.hora">
+            <option value="">Selecciona una hora</option>
+            <option v-for="hora in horas" :key="hora" :disabled="ocupadas.includes(hora)" :value="hora">
+              {{ hora }} {{ ocupadas.includes(hora) ? '· Ocupada' : '' }}
+            </option>
+          </select>
+        </label>
+        <div>
+          <button class="principal">Guardar cita</button>
+          <button type="button" @click="ir('Agenda')">Cancelar</button>
+        </div>
+      </form>
+      <p v-else>Primero registra un cliente para poder asignarle un turno.</p>
+      <button @click="ir('Clientes')">+ Registrar cliente</button>
+    </section>
+
+    <section v-if="vista === 'Clientes'">
+      <small>Directorio</small>
+      <h1>Clientes</h1>
+      <form @submit.prevent="guardar('clientes', cliente)">
+        <label>Nombre
+          <input required minlength="2" maxlength="60" v-model.trim="cliente.nombre" placeholder="Nombre y apellido">
+        </label>
+        <label>Teléfono
+          <input required type="tel" pattern="[0-9]{10}" maxlength="10" title="10 dígitos" placeholder="10 dígitos" v-model="cliente.telefono">
+        </label>
+        <div>
+          <button class="principal">{{ cliente.id ? 'Guardar cambios' : 'Registrar cliente' }}</button>
+          <button type="button" v-if="cliente.id" @click="ir('Clientes')">Cancelar</button>
+        </div>
+      </form>
+      <label>Buscar cliente <input type="search" v-model="busqueda" placeholder="Escribe un nombre"></label>
+      <p v-if="!encontrados.length">No se encontraron clientes.</p>
+      <article v-for="c in encontrados" :key="c.id">
+        <strong>{{ c.nombre }}</strong><span>{{ c.telefono }}</span>
+        <div>
+          <button @click="ir('Clientes', c)">Editar</button>
+          <button class="borrar" @click="eliminar('clientes', c)">Eliminar</button>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+</body>
+</html>
